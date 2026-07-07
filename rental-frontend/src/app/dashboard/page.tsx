@@ -135,6 +135,13 @@ export default function DashboardPage() {
             >
               📦 View Inventory
             </Button>
+            <Button
+              className="w-full justify-start"
+              variant="outline"
+              onClick={() => router.push('/dashboard/availability')}
+            >
+              🔍 Check Availability
+            </Button>
             <Button className="w-full justify-start" variant="outline">
               + Create Booking
             </Button>
