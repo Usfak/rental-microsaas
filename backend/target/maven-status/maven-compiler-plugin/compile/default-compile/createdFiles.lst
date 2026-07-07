@@ -67,6 +67,7 @@ com/rentalsaas/common/util/SecurityUtil.class
 com/rentalsaas/inventory/repository/CategoryRepository.class
 com/rentalsaas/auth/dto/LoginRequest.class
 com/rentalsaas/auth/service/AuthService.class
+com/rentalsaas/booking/service/QuoteService.class
 com/rentalsaas/booking/dto/BookingDTO.class
 com/rentalsaas/common/exception/ResourceNotFoundException.class
 com/rentalsaas/inventory/service/InventoryTransactionService.class
@@ -111,6 +112,7 @@ com/rentalsaas/booking/entity/BookingItem$BookingItemBuilder.class
 com/rentalsaas/booking/dto/CreateQuoteRequest$CreateQuoteRequestBuilder.class
 com/rentalsaas/inventory/entity/InventoryTransaction$InventoryTransactionBuilder.class
 com/rentalsaas/common/exception/GlobalExceptionHandler.class
+com/rentalsaas/booking/controller/QuoteController.class
 com/rentalsaas/inventory/dto/InventoryTransactionDTO$InventoryTransactionDTOBuilder.class
 com/rentalsaas/auth/repository/RefreshTokenRepository.class
 com/rentalsaas/inventory/dto/ItemDTO.class

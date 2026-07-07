@@ -1,0 +1,29 @@
+{
+  "summary": "Backend testing for Phase 3B Quote Management. Full end-to-end flow verified: Auth -> Create Inventory Item -> Create Quote -> Get Quote (by id + paged list) -> PATCH status -> Convert to Booking -> Booking retrievable. All 5 requested Quote endpoints work correctly with test@rental.com/Test123!.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "POST /api/api/v1/auth/login (test@rental.com/Test123!) -> 200 with JWT",
+    "POST /api/api/v1/inventory/items -> 201, item created with totalQuantity and unitPrice",
+    "POST /api/api/v1/quotes -> 201 with auto-generated quoteNumber (QT-XXXXXX-XXXX), status DRAFT, totalAmount calculated (10x10.00=100.00), items nested with itemName/itemSku populated",
+    "GET /api/api/v1/quotes?page=0&size=5 -> 200, paged response with totalElements=3, content populated",
+    "GET /api/api/v1/quotes/{id} -> 200, returns full QuoteDTO with items",
+    "PATCH /api/api/v1/quotes/{id}/status?status=SENT -> 200 (status is @RequestParam, not JSON body)",
+    "POST /api/api/v1/quotes/{id}/convert -> 200, quote status becomes CONVERTED, convertedToBookingId populated",
+    "GET /api/api/v1/bookings/{convertedToBookingId} -> 200, booking created with status CONFIRMED, customer/event/items copied from quote"
+  ],
+  "failed": [
+    {
+      "area": "quote status API contract",
+      "issue": "PATCH /api/api/v1/quotes/{id}/status expects status as query parameter (@RequestParam), not JSON body. Sending {\"status\":\"SENT\"} as JSON body returns 500 INTERNAL_ERROR instead of 400. This is a UX/contract concern: (1) inconsistent with typical REST PATCH conventions, (2) invalid input produces 500 instead of 400 (no validation handler).",
+      "evidence": "curl -X PATCH .../status -d '{\"status\":\"SENT\"}' -> 500 {\"code\":\"INTERNAL_ERROR\"}. Same call with ?status=SENT query param -> 200 success.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "action_items": [
+    "Optional: Change PATCH /quotes/{id}/status to accept JSON body (e.g., {\"status\":\"SENT\"}) for REST consistency, OR document that status must be sent as query param. Ensure invalid input maps to 400 not 500.",
+    "Frontend integration note: when calling PATCH status endpoint, use query parameter ?status=<STATUS> not JSON body."
+  ],
+  "success_rate": {"backend": "100% (6/6 requested Quote features working via correct contract)", "frontend": "not tested (per request)"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

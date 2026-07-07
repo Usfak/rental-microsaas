@@ -15,6 +15,7 @@
 /app/backend/src/main/java/com/rentalsaas/auth/service/UserDetailsServiceImpl.java
 /app/backend/src/main/java/com/rentalsaas/booking/controller/AvailabilityController.java
 /app/backend/src/main/java/com/rentalsaas/booking/controller/BookingController.java
+/app/backend/src/main/java/com/rentalsaas/booking/controller/QuoteController.java
 /app/backend/src/main/java/com/rentalsaas/booking/dto/AvailabilityConflict.java
 /app/backend/src/main/java/com/rentalsaas/booking/dto/AvailabilityRequest.java
 /app/backend/src/main/java/com/rentalsaas/booking/dto/AvailabilityResponse.java
@@ -41,6 +42,7 @@
 /app/backend/src/main/java/com/rentalsaas/booking/scheduler/ExpiredQuoteCleanupJob.java
 /app/backend/src/main/java/com/rentalsaas/booking/service/AvailabilityEngine.java
 /app/backend/src/main/java/com/rentalsaas/booking/service/BookingService.java
+/app/backend/src/main/java/com/rentalsaas/booking/service/QuoteService.java
 /app/backend/src/main/java/com/rentalsaas/common/dto/ApiResponse.java
 /app/backend/src/main/java/com/rentalsaas/common/dto/ErrorDetails.java
 /app/backend/src/main/java/com/rentalsaas/common/entity/BaseEntity.java
