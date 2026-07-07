@@ -9,7 +9,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +38,20 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     
     @Query("SELECT COUNT(b) FROM Booking b WHERE b.organization.id = :orgId " +
            "AND b.status NOT IN ('CANCELED', 'COMPLETED') AND b.deletedAt IS NULL")
+    
+    Long countByOrganizationId(UUID orgId);
+    
+    Long countByOrganizationIdAndStatusIn(UUID orgId, List<BookingStatus> statuses);
+    
+    @Query("SELECT COUNT(DISTINCT b.customerEmail) FROM Booking b WHERE b.organization.id = :orgId AND b.deletedAt IS NULL")
+    Long countDistinctCustomersByOrganizationId(@Param("orgId") UUID orgId);
+    
+    @Query("SELECT SUM(b.totalAmount) FROM Booking b WHERE b.organization.id = :orgId AND b.deletedAt IS NULL")
+    BigDecimal sumTotalAmountByOrganizationId(@Param("orgId") UUID orgId);
+    
+    @Query("SELECT SUM(b.totalAmount) FROM Booking b WHERE b.organization.id = :orgId AND b.createdAt >= :startDate AND b.deletedAt IS NULL")
+    BigDecimal sumTotalAmountByOrganizationIdAndCreatedAtAfter(@Param("orgId") UUID orgId, @Param("startDate") LocalDateTime startDate);
+
     long countActiveByOrganizationId(@Param("orgId") UUID organizationId);
     
     boolean existsByBookingNumber(String bookingNumber);

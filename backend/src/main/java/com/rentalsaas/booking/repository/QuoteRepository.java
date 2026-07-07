@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,6 +28,9 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
            "AND q.deletedAt IS NULL")
     Page<Quote> searchQuotes(@Param("orgId") UUID organizationId,
                             @Param("status") QuoteStatus status,
+    
+    Long countByOrganizationIdAndCreatedAtAfter(UUID orgId, LocalDateTime startDate);
+
                             Pageable pageable);
     
     boolean existsByQuoteNumber(String quoteNumber);

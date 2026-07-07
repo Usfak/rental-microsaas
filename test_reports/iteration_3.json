@@ -1,0 +1,53 @@
+{
+  "summary": "Phase 6 Reports & Analytics backend testing. All 5 reports endpoints (dashboard, inventory-utilization, booking-trends, inventory-utilization/export, booking-trends/export) return HTTP 500 with NoResourceFoundException. Root cause: the running Spring Boot JAR (/app/backend/target/rental-backend-1.0.0.jar, built at 11:41) predates the new ReportController.java source (last modified 17:26). Reports package is NOT in the deployed JAR. Auth and other controllers (auth/me, inventory/items) work correctly against the same instance. Also had to kill an orphaned java process (PID 5445) blocking port 8001 so supervisor could relaunch backend.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "POST /api/api/v1/auth/register - 200 (created test@rental.com/Test123!)",
+    "POST /api/api/v1/auth/login - 200 (JWT returned)",
+    "GET /api/api/v1/auth/me - 200 (auth bearer works)",
+    "GET /api/api/v1/inventory/items - 200 (pageable response)",
+    "Backend supervisor process now healthy on port 8001 after orphan cleanup"
+  ],
+  "failed": [
+    {
+      "area": "Reports API - Dashboard",
+      "issue": "GET /api/api/v1/reports/dashboard returns HTTP 500 INTERNAL_ERROR",
+      "evidence": "Backend log: org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/v1/reports/dashboard. Controller not registered because deployed JAR does not contain com.rentalsaas.reports.* classes.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "Reports API - Inventory Utilization",
+      "issue": "GET /api/api/v1/reports/inventory-utilization returns HTTP 500",
+      "evidence": "NoResourceFoundException: No static resource api/v1/reports/inventory-utilization",
+      "priority": "HIGH"
+    },
+    {
+      "area": "Reports API - Booking Trends",
+      "issue": "GET /api/api/v1/reports/booking-trends?months=6 returns HTTP 500",
+      "evidence": "NoResourceFoundException: No static resource api/v1/reports/booking-trends",
+      "priority": "HIGH"
+    },
+    {
+      "area": "Reports API - CSV Exports",
+      "issue": "GET /api/api/v1/reports/inventory-utilization/export and /booking-trends/export return HTTP 500",
+      "evidence": "Same NoResourceFoundException pattern (controllers absent from JAR).",
+      "priority": "HIGH"
+    },
+    {
+      "area": "Build/Deploy",
+      "issue": "Deployed JAR is stale - does not contain new Phase 6 Reports classes",
+      "evidence": "ls -la shows rental-backend-1.0.0.jar timestamp 11:41; ReportController.java timestamp 17:26. `unzip -l ... | grep -i report` returns no matches inside the JAR.",
+      "priority": "HIGH"
+    }
+  ],
+  "action_items": [
+    "Rebuild the backend JAR: cd /app/backend && mvn clean package -DskipTests (or equivalent) so that com.rentalsaas.reports.* classes are packaged.",
+    "Restart backend via supervisor: sudo supervisorctl restart backend.",
+    "Verify the running JAR contains ReportController: unzip -l target/rental-backend-1.0.0.jar | grep reports.",
+    "Then re-run report endpoint smoke tests (all 5 endpoints under /api/v1/reports/*).",
+    "Also confirm the supervisor backend program config points to a fresh JAR path/target (orphan PID 5445 suggests a prior detached process was holding port 8001 - ensure supervisor stopwaitsecs and startsecs handle Spring Boot startup time)."
+  ],
+  "success_rate": {"backend": "0% (Reports endpoints); auth/inventory unaffected", "frontend": "not tested"},
+  "retest_needed": true,
+  "full_testing_deferred": true
+}
