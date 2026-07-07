@@ -1,0 +1,32 @@
+{
+  "summary": "Backend smoke tested for RentalSaaS. Auth (register/login) and protected inventory endpoint work correctly. JWT auth enforcement verified. Actuator health endpoint returns 500 but is out of stated scope.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "Backend running on port 8001 with context path /api (supervisor status: RUNNING)",
+    "POST /api/api/v1/auth/register -> 201, returns user, organization, accessToken, refreshToken",
+    "POST /api/api/v1/auth/login with test@rental.com/Test123! -> 200, returns JWT accessToken (HS384)",
+    "GET /api/api/v1/inventory/items with valid JWT -> 200, paged response with empty content",
+    "GET /api/api/v1/inventory/items without token -> 403 (unauthenticated blocked as expected)"
+  ],
+  "failed": [
+    {
+      "area": "actuator",
+      "issue": "GET /api/actuator/health returns HTTP 500 with generic INTERNAL_ERROR",
+      "evidence": "curl http://localhost:8001/api/actuator/health -> 500 {\"code\":\"INTERNAL_ERROR\"}",
+      "priority": "LOW"
+    },
+    {
+      "area": "test_credentials",
+      "issue": "/app/memory/test_credentials.md is a placeholder (no credentials recorded). The test account test@rental.com / Test123! from the review request works, but should be documented in this file for future agents.",
+      "evidence": "File exists but only contains header comments",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Optional: Investigate /api/actuator/health 500 (likely DB health indicator or exposure config) - not blocking",
+    "Optional: Populate /app/memory/test_credentials.md with test@rental.com / Test123!"
+  ],
+  "success_rate": {"backend": "100% (5/5 requested features)", "frontend": "not tested (per request)"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}
