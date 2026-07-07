@@ -79,14 +79,16 @@ public interface AvailabilityLockRepository extends JpaRepository<AvailabilityLo
      */
     @Modifying
     @Transactional
-    void deleteByBookingId(UUID bookingId);
+    @Query("DELETE FROM AvailabilityLock al WHERE al.booking.id = :bookingId")
+    void deleteByBookingId(@Param("bookingId") UUID bookingId);
     
     /**
      * Delete all locks for a quote
      */
     @Modifying
     @Transactional
-    void deleteByQuoteId(UUID quoteId);
+    @Query("DELETE FROM AvailabilityLock al WHERE al.quote.id = :quoteId")
+    void deleteByQuoteId(@Param("quoteId") UUID quoteId);
     
     /**
      * Find expired quote holds for cleanup
