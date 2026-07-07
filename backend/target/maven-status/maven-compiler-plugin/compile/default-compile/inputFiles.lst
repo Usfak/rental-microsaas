@@ -75,3 +75,8 @@
 /app/backend/src/main/java/com/rentalsaas/organization/entity/Organization.java
 /app/backend/src/main/java/com/rentalsaas/organization/repository/OrganizationRepository.java
 /app/backend/src/main/java/com/rentalsaas/organization/service/OrganizationService.java
+/app/backend/src/main/java/com/rentalsaas/reports/controller/ReportController.java
+/app/backend/src/main/java/com/rentalsaas/reports/dto/BookingTrendDTO.java
+/app/backend/src/main/java/com/rentalsaas/reports/dto/DashboardStatsDTO.java
+/app/backend/src/main/java/com/rentalsaas/reports/dto/InventoryUtilizationDTO.java
+/app/backend/src/main/java/com/rentalsaas/reports/service/ReportService.java
