@@ -121,8 +121,19 @@ export default function DashboardPage() {
             <CardDescription>Get started with these common tasks</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            <Button className="w-full justify-start" variant="outline">
+            <Button
+              className="w-full justify-start"
+              variant="outline"
+              onClick={() => router.push('/dashboard/inventory/new')}
+            >
               + Add Inventory Item
+            </Button>
+            <Button
+              className="w-full justify-start"
+              variant="outline"
+              onClick={() => router.push('/dashboard/inventory')}
+            >
+              📦 View Inventory
             </Button>
             <Button className="w-full justify-start" variant="outline">
               + Create Booking
