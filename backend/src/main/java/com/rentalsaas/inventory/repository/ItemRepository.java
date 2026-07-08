@@ -28,6 +28,11 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
            "AND i.deletedAt IS NULL")
     Page<Item> searchItems(@Param("orgId") UUID organizationId,
                           @Param("categoryId") UUID categoryId,
+    
+    Long countByOrganizationId(UUID orgId);
+    
+    Long countByOrganizationIdAndIsActive(UUID orgId, boolean isActive);
+
                           @Param("search") String search,
                           @Param("isActive") Boolean isActive,
                           Pageable pageable);
