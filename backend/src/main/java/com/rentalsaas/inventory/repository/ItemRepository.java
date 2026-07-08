@@ -28,11 +28,6 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
            "AND i.deletedAt IS NULL")
     Page<Item> searchItems(@Param("orgId") UUID organizationId,
                           @Param("categoryId") UUID categoryId,
-    
-    Long countByOrganizationId(UUID orgId);
-    
-    Long countByOrganizationIdAndIsActive(UUID orgId, boolean isActive);
-
                           @Param("search") String search,
                           @Param("isActive") Boolean isActive,
                           Pageable pageable);
@@ -41,13 +36,18 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
     Optional<Item> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
     
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT i FROM Item i WHERE i.id IN :ids AND i.organization.id = :orgId")
-    List<Item> findByIdInForUpdate(@Param("ids") List<UUID> ids, @Param("orgId") UUID organizationId);
+    @Query("SELECT i FROM Item i WHERE i.id = :id AND i.organization.id = :orgId AND i.deletedAt IS NULL")
+    Optional<Item> findByIdAndOrganizationIdWithLock(@Param("id") UUID id, @Param("orgId") UUID organizationId);
     
-    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM Item i " +
-           "WHERE i.sku = :sku AND i.organization.id = :orgId AND i.deletedAt IS NULL")
-    boolean existsBySkuAndOrganizationId(@Param("sku") String sku, @Param("orgId") UUID organizationId);
+    @Query("SELECT i FROM Item i WHERE i.sku = :sku AND i.organization.id = :orgId AND i.deletedAt IS NULL")
+    Optional<Item> findBySkuAndOrganizationId(@Param("sku") String sku, @Param("orgId") UUID organizationId);
     
-    @Query("SELECT COUNT(i) FROM Item i WHERE i.organization.id = :orgId AND i.isActive = true AND i.deletedAt IS NULL")
-    long countActiveByOrganizationId(@Param("orgId") UUID organizationId);
+    boolean existsBySkuAndOrganizationId(String sku, UUID organizationId);
+    
+    @Query("SELECT i FROM Item i WHERE i.category.id = :categoryId AND i.deletedAt IS NULL")
+    List<Item> findByCategoryId(@Param("categoryId") UUID categoryId);
+    
+    Long countByOrganizationId(UUID orgId);
+    
+    Long countByOrganizationIdAndIsActive(UUID orgId, boolean isActive);
 }
